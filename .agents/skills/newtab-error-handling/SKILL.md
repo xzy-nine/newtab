@@ -3,7 +3,7 @@ name: newtab-error-handling
 description: 设计或评审失败、恢复、重试、后台任务与用户可见错误报告时，应用错误处理原则。
 ---
 
-# NewTab 错误处理
+# newtab 错误处理
 
 定义失败、失败的所有者，以及失败之后仍然成立的安全性。
 
@@ -35,4 +35,4 @@ description: 设计或评审失败、恢复、重试、后台任务与用户可�
 
 ## 基础
 
-Meyer 的 _Object-Oriented Software Construction_（1997）：契约与不变量；Sutter 的 _Exceptional C++_（1999）：异常安全保证；Armstrong 的[论文](https://www.erlang.org/download/armstrong_thesis_2003.pdf)（2003）：隔离与监管。
+Meyer 的 *Object-Oriented Software Construction*（1997）：契约与不变量；Sutter 的 *Exceptional C++*（1999）：异常安全保证；Armstrong 的[论文](https://www.erlang.org/download/armstrong_thesis_2003.pdf)（2003）：隔离与监管。

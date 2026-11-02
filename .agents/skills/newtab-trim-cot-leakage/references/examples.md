@@ -232,6 +232,16 @@ alternatives-considered 体裁是获准的归属地；评审者与轮次不属�
 
 工作语言片段与会话分隔线是转录残留。Figma 画板名保留：那是按设计在仓库外解析的外部来源。
 
+<a id="authoring-language-slip-inside-a-verbatim-fence"></a>
+
+### 逐字围栏内的编写语言残留
+
+**泄漏：** 逐字代码块内的 `// 更新这里 before returning`。
+
+**修复：** `// Update this before returning.`
+
+逐字围栏只有一份可编辑的源：修正代码块本身，生成物随之更新。
+
 <a id="behavior-visible-candidates"></a>
 
 ## 行为可见的候选
