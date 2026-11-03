@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import type { Nodes } from "mdast";
+import { gateHint } from "./gate-hint.ts";
 import { parseMarkdown, visitMarkdown } from "./markdown.ts";
 import { isArchivedAgentNotePath, splitLines, uniqueRepoFiles } from "./repo-files.ts";
 import { docSystem, repoRoot } from "./doc-system.config.ts";
@@ -70,4 +71,5 @@ console.error(
 for (const v of all) {
   console.error(`  ${v.file}:${v.line}  ${v.text.slice(0, 80)}${v.text.length > 80 ? "…" : ""}`);
 }
+console.error(gateHint("verify-md-wrap"));
 process.exit(1);
