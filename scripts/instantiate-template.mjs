@@ -197,7 +197,7 @@ function planRenames() {
     const { out } = apply(name, rules, direction);
     if (out !== name) plan.push({ absolute, target: join(dirname(absolute), out) });
   }
-  for (const absolute of [...directories].sort((a, b) => b.length - a.length)) {
+  for (const absolute of directories.toSorted((a, b) => b.length - a.length)) {
     const name = basename(absolute);
     const { out } = apply(name, rules, direction);
     if (out !== name) plan.push({ absolute, target: join(dirname(absolute), out) });

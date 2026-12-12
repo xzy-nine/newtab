@@ -124,20 +124,19 @@ export default defineBackground({
       if (isLoopbackHostname(parsed.hostname)) {
         return { reachable: false };
       }
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const signal = AbortSignal.timeout(8000);
       try {
         let response = await fetch(parsed, {
           method: "HEAD",
           redirect: "follow",
-          signal: controller.signal,
+          signal,
         });
         // 有的服务器对 HEAD 回 405/501；重试一次 GET（body 丢弃，只看头）。
         if (response.status === 405 || response.status === 501) {
           response = await fetch(parsed, {
             method: "GET",
             redirect: "follow",
-            signal: controller.signal,
+            signal,
           });
         }
         // 重定向后重新校验 URL，防止重定向到回环地址
@@ -158,8 +157,6 @@ export default defineBackground({
       } catch {
         // DNS / TLS / 连接 / 超时：无从判断，客户端保留普通 iframe。
         return { reachable: false };
-      } finally {
-        clearTimeout(timer);
       }
     }
 

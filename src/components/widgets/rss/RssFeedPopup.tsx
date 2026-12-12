@@ -117,7 +117,7 @@ export function RssFeedPopup({ data, onDataChange }: RssFeedPopupProps) {
           placeholder={getMessage("rssUrlPlaceholder", "订阅地址（RSS/Atom/JSON Feed）")}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") applyUrl();
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) applyUrl();
             if (e.key === "Escape") setDraft(url);
           }}
         />

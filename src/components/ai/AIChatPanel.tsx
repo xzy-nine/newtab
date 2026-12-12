@@ -132,7 +132,7 @@ export function AIChatPanel({ initialMessage, onClose }: AIChatPanelProps) {
 
   const handleRegenerate = useCallback(async () => {
     if (isStreaming) return;
-    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    const lastUser = messages.findLast((m) => m.role === "user");
     if (!lastUser) return;
     setStreamStartedAt(Date.now());
     try {
@@ -174,7 +174,7 @@ export function AIChatPanel({ initialMessage, onClose }: AIChatPanelProps) {
   };
 
   const latestAiMessage = useMemo(
-    () => [...messages].reverse().find((m) => m.role === "assistant"),
+    () => messages.findLast((m) => m.role === "assistant"),
     [messages],
   );
 

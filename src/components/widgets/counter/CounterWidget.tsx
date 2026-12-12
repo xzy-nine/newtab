@@ -181,7 +181,7 @@ export function CounterWidget({
           value={editValue}
           onChange={(e) => setEditValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") saveTitle();
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) saveTitle();
           }}
           onBlur={saveTitle}
           onClick={(e) => e.stopPropagation()}

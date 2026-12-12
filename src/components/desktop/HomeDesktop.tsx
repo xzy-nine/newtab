@@ -459,7 +459,8 @@ export const HomeDesktop = forwardRef<HomeDesktopHandle, HomeDesktopProps>(funct
               value={shortcutForm.url}
               onChange={(e) => setShortcutForm((f) => ({ ...f, url: e.target.value }))}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleAddShortcut();
+                if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229)
+                  handleAddShortcut();
               }}
             />
             <div className="flex justify-end gap-2">

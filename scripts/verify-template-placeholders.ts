@@ -61,7 +61,7 @@ const placeholders = JSON.parse(readFileSync(resolve(repoRoot, MAPPING_RELATIVE)
   .placeholders as Placeholder[];
 const keys = placeholders.map((entry) => entry.key);
 /** 最长优先，保证 `<cli>-doc` 由更长键认领而不是被 `<cli>` 截断。 */
-const keysLongestFirst = [...keys].sort((a, b) => b.length - a.length);
+const keysLongestFirst = keys.toSorted((a, b) => b.length - a.length);
 
 const errors: string[] = [];
 
