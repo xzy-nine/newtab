@@ -293,7 +293,7 @@ export function ActivityCalendarPopup({ data, onDataChange }: ActivityCalendarPo
 
   // 纯日程列表：只展示窗口内仍有效或即将开始的，按开始时间排序
   const listRows = useMemo(
-    () => filtered.filter((entry) => entry.endMs > now).sort((a, b) => a.startMs - b.startMs),
+    () => filtered.filter((entry) => entry.endMs > now).toSorted((a, b) => a.startMs - b.startMs),
     [filtered, now],
   );
 

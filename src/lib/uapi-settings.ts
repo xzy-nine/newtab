@@ -7,7 +7,7 @@
  */
 
 /** 独立的存储键（与 `newtab:app-settings` 并列，但不参与云同步）。 */
-export const UAPI_SETTINGS_STORAGE_KEY = "newtab:uapi-settings";
+const UAPI_SETTINGS_STORAGE_KEY = "newtab:uapi-settings";
 
 /** 匿名冷却原因。 */
 export type UapiAnonymousBlockReason = "" | "rate-limit" | "quota";

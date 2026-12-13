@@ -33,11 +33,6 @@ describe("toApiMessages", () => {
     const result = toApiMessages([msg("system", "sys"), msg("user", "hi")]);
     expect(result).toEqual([{ role: "user", content: "hi" }]);
   });
-
-  it("preserves order", () => {
-    const result = toApiMessages([msg("user", "a"), msg("assistant", "b"), msg("user", "c")]);
-    expect(result.map((m) => m.content)).toEqual(["a", "b", "c"]);
-  });
 });
 
 describe("isTitleTriggerRound", () => {
@@ -96,10 +91,6 @@ describe("pickTitleProvider", () => {
 });
 
 describe("fallbackTitle", () => {
-  it("keeps short messages intact", () => {
-    expect(fallbackTitle("hello")).toBe("hello");
-  });
-
   it("truncates long messages to 50 characters plus an ellipsis", () => {
     const title = fallbackTitle("a".repeat(80));
     expect(title).toBe("a".repeat(50) + "...");

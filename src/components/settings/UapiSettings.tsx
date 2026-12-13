@@ -13,11 +13,21 @@ import { useUapiSettings } from "@/lib/uapi-settings-store";
 /** UAPI 接口文档地址。 */
 const UAPI_DOCS_URL = "https://uapis.cn/docs/getting-started/fair-use-and-rate-limiting";
 
+/** 冷却截止时间的展示格式：本地时区的 `MM-DD HH:mm`。 */
+const untilFormatter = new Intl.DateTimeFormat("zh-CN", {
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
 /** 把时间戳格式化成 `MM-DD HH:mm`（本地时区，仅用于展示冷却截止）。 */
 function formatUntil(ms: number): string {
-  const d = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const parts = Object.fromEntries(
+    untilFormatter.formatToParts(new Date(ms)).map(({ type, value }) => [type, value]),
+  );
+  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
 /** 密钥校验结果的展示状态。 */

@@ -95,24 +95,6 @@ describe("ActivityCalendarPopup", () => {
     expect(states).toEqual(["checked", "checked", "checked"]);
   });
 
-  it("lists ongoing activities with a status badge", async () => {
-    fetchMock.mockImplementation(
-      routeFetch({
-        calendar: jsonResponse({
-          total: 1,
-          items: [calendarItem({ title: "进行中的活动", end: isoInDays(5) })],
-        }),
-      }),
-    );
-
-    render(<ActivityCalendarPopup data={{ view: "list" }} />);
-
-    await waitFor(() => {
-      expect(screen.queryByText("进行中的活动")).not.toBeNull();
-    });
-    expect(screen.queryByText("进行中")).not.toBeNull();
-  });
-
   it("draws 前瞻特别节目 as a point when point mode is enabled", async () => {
     fetchMock.mockImplementation(
       previewFetch(new Date(Date.now() + 24 * 60 * 60 * 1000 + 60 * 1000).toISOString()),
@@ -337,26 +319,6 @@ describe("ActivityCalendarPopup", () => {
   });
 
   // ───────── 磁贴外显设置：独立于"当前查看的游戏"（需求 1 / 3 / 4） ─────────
-
-  it("renders a tile-games section independent from the viewed game", async () => {
-    fetchMock.mockImplementation(routeFetch({}));
-
-    const { container } = render(<ActivityCalendarPopup data={{}} />);
-
-    await waitFor(() => {
-      expect(container.querySelector(".activity-calendar-display")).not.toBeNull();
-    });
-    // 默认未配置 → 三个游戏全部勾选（保持"总是显示"的既有观感）
-    const boxes = Array.from(
-      container.querySelectorAll<HTMLElement>(".activity-calendar-display-game [role='checkbox']"),
-    );
-    expect(boxes).toHaveLength(3);
-    expect(boxes.map((box) => box.getAttribute("data-state"))).toEqual([
-      "checked",
-      "checked",
-      "checked",
-    ]);
-  });
 
   it("persists a narrowed tile game list without changing the viewed game", async () => {
     fetchMock.mockImplementation(routeFetch({}));

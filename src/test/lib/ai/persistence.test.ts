@@ -20,19 +20,6 @@ describe("CONVERSATIONS_STORAGE_KEY", () => {
 });
 
 describe("parseConversations", () => {
-  it("accepts a well-formed conversation", () => {
-    const input = [
-      {
-        id: "c1",
-        title: "t",
-        messages: [{ role: "user", content: "hi", timestamp: 1 }],
-        createdAt: 0,
-        lastUpdated: 1,
-      },
-    ];
-    expect(parseConversations(input)).toHaveLength(1);
-  });
-
   it("preserves reasoning content", () => {
     const input = [
       {

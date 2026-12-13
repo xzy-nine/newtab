@@ -277,7 +277,9 @@ describe("parseFeedDocument", () => {
       link: "https://example.com/1",
       summary: "正文 加粗",
     });
-    expect(snapshot.entries[0]!.publishedAt).toBe(Date.parse("2026-10-15T00:00:00Z"));
+    expect(snapshot.entries[0]!.publishedAt).toBe(
+      Temporal.Instant.from("2026-10-15T00:00:00Z").epochMilliseconds,
+    );
   });
 
   it("normalizes a JSON feed", async () => {

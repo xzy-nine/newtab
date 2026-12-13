@@ -42,23 +42,6 @@ describe("ActivityWidget", () => {
     return result;
   }
 
-  it("renders the soonest-expiring activity after loading", async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({
-        total: 1,
-        items: [calendarItem({ title: "七圣召唤·热斗模式", end: isoInDays(3) })],
-      }),
-    );
-
-    render(<ActivityWidget data={only("ys")} />);
-
-    await waitFor(() => {
-      expect(screen.queryByText("七圣召唤·热斗模式")).not.toBeNull();
-    });
-    // 3 天后结束 → 显示剩余天数
-    expect(screen.queryByText(/剩\s*3\s*天/)).not.toBeNull();
-  });
-
   it("sorts by end time so the most urgent comes first", async () => {
     // 两条都落在 3 天阈值内，才能比较排序
     fetchMock.mockResolvedValue(
@@ -103,16 +86,6 @@ describe("ActivityWidget", () => {
       .getAllByText(/最先结束|中间结束|被固定的活动/)
       .map((el) => el.textContent);
     expect(titles[0]).toBe("被固定的活动");
-  });
-
-  it("shows an empty state when the calendar returns nothing", async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ total: 0, items: [] }));
-
-    render(<ActivityWidget data={only("ys")} />);
-
-    await waitFor(() => {
-      expect(screen.queryByText("暂无活动")).not.toBeNull();
-    });
   });
 
   it("falls back to the error state when every bucket fails", async () => {

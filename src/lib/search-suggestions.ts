@@ -100,7 +100,7 @@ export async function getSearchSuggestions(query: string): Promise<SearchSuggest
         return { bookmark, score };
       })
       .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score);
+      .toSorted((a, b) => b.score - a.score);
 
     // 转换为搜索建议格式
     return scoredBookmarks.map(({ bookmark }) => ({

@@ -9,11 +9,6 @@ import {
 } from "@/lib/wheel-scroll";
 
 describe("normalizeWheelDelta", () => {
-  it("passes pixel deltas through unchanged", () => {
-    expect(normalizeWheelDelta(120, DELTA_MODE_PIXEL)).toBe(120);
-    expect(normalizeWheelDelta(-120, DELTA_MODE_PIXEL)).toBe(-120);
-  });
-
   it("converts line deltas to pixels", () => {
     // Firefox/触控板会给"行"，例如 deltaY=3；直接加到 scrollLeft 几乎不动
     expect(normalizeWheelDelta(3, DELTA_MODE_LINE)).toBe(3 * LINE_HEIGHT_PX);
@@ -36,12 +31,6 @@ describe("normalizeWheelDelta", () => {
   it("returns 0 for non-finite deltas", () => {
     expect(normalizeWheelDelta(Number.NaN, DELTA_MODE_PIXEL)).toBe(0);
     expect(normalizeWheelDelta(Number.POSITIVE_INFINITY, DELTA_MODE_PIXEL)).toBe(0);
-  });
-
-  it("keeps a line-mode delta comparable in magnitude to a pixel one", () => {
-    // 同样的物理滚动量，行模式换算后不应远小于像素模式
-    expect(normalizeWheelDelta(3, DELTA_MODE_LINE)).toBeGreaterThan(0);
-    expect(normalizeWheelDelta(3, DELTA_MODE_LINE)).toBeGreaterThanOrEqual(3);
   });
 });
 

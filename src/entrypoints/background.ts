@@ -309,15 +309,12 @@ export default defineBackground({
           ...notification,
         };
 
-        notifications.unshift(newNotification);
+        const updated = [newNotification, ...notifications];
+        const trimmed = updated.length > 90 ? updated.toSpliced(90) : updated;
 
-        if (notifications.length > 90) {
-          notifications.splice(90);
-        }
+        await chrome.storage.local.set({ popupNotifications: trimmed });
 
-        await chrome.storage.local.set({ popupNotifications: notifications });
-
-        const unreadCount = notifications.filter(
+        const unreadCount = trimmed.filter(
           (n: { read: boolean; showInBadge: boolean }) => !n.read && n.showInBadge !== false,
         ).length;
 

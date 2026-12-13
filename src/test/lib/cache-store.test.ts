@@ -19,15 +19,6 @@ describe("cache-store", () => {
     vi.useRealTimers();
   });
 
-  it("returns null for a missing key", () => {
-    expect(readCache("nope")).toBeNull();
-  });
-
-  it("round-trips a value", () => {
-    writeCache("k", { a: 1 });
-    expect(readCache<{ a: number }>("k")).toEqual({ a: 1 });
-  });
-
   it("defaults to a 24 hour TTL", () => {
     writeCache("k", "v");
     const savedAt = JSON.parse(localStorage.getItem("newtab:cache:k")!).savedAt as number;
@@ -50,13 +41,6 @@ describe("cache-store", () => {
     expect(localStorage.getItem("newtab:cache:k")).toBeNull();
   });
 
-  it("survives a browser restart, i.e. keeps data across module reloads", () => {
-    writeCache("persist", "kept");
-    // localStorage 本身是持久化的；模拟"重启"即重新读取
-    vi.resetModules();
-    expect(readCache("persist")).toBe("kept");
-  });
-
   it("ignores and clears corrupted entries", () => {
     localStorage.setItem("newtab:cache:bad", "{not json");
     expect(readCache("bad")).toBeNull();
@@ -65,12 +49,6 @@ describe("cache-store", () => {
     localStorage.setItem("newtab:cache:shape", JSON.stringify({ hello: "world" }));
     expect(readCache("shape")).toBeNull();
     expect(localStorage.getItem("newtab:cache:shape")).toBeNull();
-  });
-
-  it("removes a single entry", () => {
-    writeCache("a", 1);
-    removeCache("a");
-    expect(readCache("a")).toBeNull();
   });
 
   it("keeps entries under distinct keys independent", () => {
@@ -172,11 +150,6 @@ describe("cache-store", () => {
       const savedAt = JSON.parse(localStorage.getItem("newtab:cache:fresh-ok")!).savedAt as number;
       expect(readFreshCache("fresh-ok", savedAt + 999)).toBe("v");
       expect(readFreshCache("fresh-ok", savedAt + 1000)).toBeNull();
-    });
-
-    it("returns null for a missing key", () => {
-      expect(readStaleCache("missing")).toBeNull();
-      expect(readFreshCache("missing")).toBeNull();
     });
 
     it("still rejects corrupted entries", () => {

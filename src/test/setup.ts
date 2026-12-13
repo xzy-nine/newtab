@@ -1,8 +1,17 @@
 import { expect, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
+import { Temporal as TemporalPolyfill } from "temporal-polyfill";
 
 expect.extend(matchers);
+
+// Node/jsdom 未内置 Temporal；显式注入 polyfill，让测试与浏览器的时间语义一致。
+if (!globalThis.Temporal) {
+  Object.defineProperty(globalThis, "Temporal", {
+    value: TemporalPolyfill,
+    configurable: true,
+  });
+}
 
 /**
  * Node 26 把 `localStorage` 变成需 `--localstorage-file` 才可用的内置全局，

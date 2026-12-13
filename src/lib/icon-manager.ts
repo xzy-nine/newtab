@@ -39,10 +39,11 @@ export async function fetchIconFromSources(url: string, domain: string): Promise
   const allUrls = [...htmlIconUrls, ...iconUrls];
   const promises = allUrls.map((iconUrl) => tryFetchIcon(iconUrl));
   const results = await Promise.all(promises);
-  const validIcons = results.filter((r): r is IconResult => r !== null);
+  const validIcons = results
+    .filter((r): r is IconResult => r !== null)
+    .toSorted((a, b) => b.score - a.score);
 
   if (validIcons.length > 0) {
-    validIcons.sort((a, b) => b.score - a.score);
     const bestIcon = validIcons[0];
     let finalIconData = bestIcon.data;
     if (!bestIcon.isSvg && (bestIcon.width < 32 || bestIcon.height < 32)) {

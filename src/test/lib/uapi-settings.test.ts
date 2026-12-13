@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   DEFAULT_UAPI_SETTINGS,
-  UAPI_SETTINGS_STORAGE_KEY,
   loadUapiSettings,
   normalizeUapiSettings,
   persistUapiSettings,
@@ -113,10 +112,6 @@ describe("loadUapiSettings / persistUapiSettings", () => {
 describe("key storage isolation from cloud sync", () => {
   beforeEach(() => {
     stubBrowserStorage();
-  });
-
-  it("uses its own storage key, separate from app settings", () => {
-    expect(UAPI_SETTINGS_STORAGE_KEY).not.toBe("newtab:app-settings");
   });
 
   it("keeps the uapi key out of AppSettings, so data-sync never uploads it", () => {

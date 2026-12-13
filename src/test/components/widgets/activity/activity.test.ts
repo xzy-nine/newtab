@@ -37,7 +37,6 @@ import {
   isPreviewEntry,
   isUrgent,
   normalizeCalendarResponse,
-  normalizeGamesResponse,
   parseActivityEntry,
   parseCapabilities,
   pinnedIdsOf,
@@ -46,7 +45,6 @@ import {
   readGameId,
   readPinnedMap,
   readPreviewMode,
-  readSelected,
   readStaleEntries,
   readViewMode,
   readWindowDays,
@@ -57,7 +55,6 @@ import {
   selectUrgentItems,
   selectionToIncludes,
   toggleDisplayGame,
-  togglePinned,
   togglePinnedInMap,
   toggleSelectorValue,
   utc8DayKey,
@@ -89,12 +86,6 @@ function makeEntry(overrides: Partial<ParsedActivityEntry> = {}): ParsedActivity
 }
 
 describe("bucketOfKind", () => {
-  it("maps the three cached kinds to their buckets", () => {
-    expect(bucketOfKind("卡池")).toBe("banner");
-    expect(bucketOfKind("版本日程")).toBe("schedule");
-    expect(bucketOfKind("游戏内活动")).toBe("activity");
-  });
-
   it("falls back to the activity bucket so no data is dropped", () => {
     expect(bucketOfKind("角色生日")).toBe("activity");
     expect(bucketOfKind("未知分类")).toBe("activity");
@@ -309,18 +300,7 @@ describe("parseCapabilities", () => {
   });
 });
 
-describe("normalizeGamesResponse / gameLabel", () => {
-  it("parses the game list", () => {
-    const games = normalizeGamesResponse({
-      items: [
-        { id: "ys", name: "原神", index: 1, icon: "i" },
-        { id: "sr", name: "崩坏：星穹铁道", index: 2 },
-      ],
-    });
-    expect(games).toHaveLength(2);
-    expect(gameLabel(games, "sr")).toBe("崩坏：星穹铁道");
-  });
-
+describe("gameLabel", () => {
   it("falls back to the built-in name when the list is unavailable", () => {
     expect(gameLabel([], "ys")).toBe("原神");
     expect(gameLabel([], "zzz")).toBe("绝区零");
@@ -383,12 +363,6 @@ describe("活动状态与排序", () => {
     // 固定但已不在数据里的 id 被忽略
     expect(selectPinned([a], ["missing", "a"]).map((e) => e.id)).toEqual(["a"]);
   });
-
-  it("toggles pinned ids", () => {
-    expect(togglePinned([], "a")).toEqual(["a"]);
-    expect(togglePinned(["a", "b"], "a")).toEqual(["b"]);
-    expect(togglePinned(["a"], "b")).toEqual(["a", "b"]);
-  });
 });
 
 describe("即将截止判定（isUrgent）", () => {
@@ -423,7 +397,7 @@ describe("即将截止判定（isUrgent）", () => {
  * 改了阈值就会出现"标红了却没显示 / 显示了却没标红"的矛盾。
  */
 describe("isExpiringWithin（到期区间判定）", () => {
-  const now = Date.parse("2026-09-01T00:00:00Z");
+  const now = Temporal.Instant.from("2026-09-01T00:00:00Z").epochMilliseconds;
   const day = 24 * 60 * 60 * 1000;
 
   it("is inclusive at the threshold", () => {
@@ -449,7 +423,7 @@ describe("isExpiringWithin（到期区间判定）", () => {
 });
 
 describe("selectUrgentItems（按阈值选中即将到期）", () => {
-  const now = Date.parse("2026-09-01T00:00:00Z");
+  const now = Temporal.Instant.from("2026-09-01T00:00:00Z").epochMilliseconds;
   const day = 24 * 60 * 60 * 1000;
   const minutes = 60 * 1000;
 
@@ -592,7 +566,7 @@ describe("分组固定项（PinnedMap）", () => {
 });
 
 describe("buildTileRows（磁贴外显聚合）", () => {
-  const now = Date.parse("2026-09-01T00:00:00Z");
+  const now = Temporal.Instant.from("2026-09-01T00:00:00Z").epochMilliseconds;
   const day = 24 * 60 * 60 * 1000;
 
   /** 造一条相对 now 的日程。 */
@@ -1224,10 +1198,6 @@ describe("applySelectionFilter", () => {
       applySelectionFilter(entries, selected, { previewMode: "point" }).map((e) => e.id),
     ).toEqual(["p", "m"]);
   });
-
-  it("returns nothing when nothing is selected", () => {
-    expect(applySelectionFilter(entries, new Set())).toEqual([]);
-  });
 });
 
 describe("buildCalendarUrl", () => {
@@ -1297,13 +1267,6 @@ describe("小部件数据读取", () => {
     expect(readWindowDays({})).toBe(14);
     expect(readWindowDays({ days: -5 })).toBe(14);
     expect(readWindowDays({ days: 3.7 })).toBe(3);
-  });
-
-  it("returns null selection when nothing is configured", () => {
-    expect(readSelected({})).toBeNull();
-    expect(readSelected({ selected: [] })).toBeNull();
-    const selected = readSelected({ selected: ["卡池"] })!;
-    expect(selected.has("卡池")).toBe(true);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { getMessage } from "@/lib/i18n";
 import { resolveWidgetSizeMode, widgetPadding } from "@/lib/widget-layout";
-import { marked } from "marked";
+import { MarkdownContent } from "@/components/ai/MarkdownContent";
 
 interface NoteWidgetProps {
   data?: Record<string, unknown>;
@@ -21,19 +21,20 @@ function moveCaretToEnd(el: HTMLElement): void {
 }
 
 function htmlToPlainText(html: string): string {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  tmp.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  // 在插入前解析为惰性 Document，避免 innerHTML 的 mXSS 风险。
+  const doc = (Document as unknown as { parseHTML: (source: string) => Document }).parseHTML(html);
+  const body = doc.body;
+  body?.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
   const block = ["div", "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote"];
   block.forEach((tag) => {
-    tmp.querySelectorAll(tag).forEach((el) => {
+    body?.querySelectorAll(tag).forEach((el) => {
       if (!(el as HTMLElement).dataset.appended) {
-        el.appendChild(document.createTextNode("\n"));
+        el.appendChild(doc.createTextNode("\n"));
         (el as HTMLElement).dataset.appended = "true";
       }
     });
   });
-  let text = tmp.textContent || "";
+  let text = body?.textContent || "";
   text = text.replace(/\r\n/g, "\n").replace(/\u00A0/g, " ");
   text = text.replace(/\n{3,}/g, "\n\n");
   return text.replace(/\n+$/g, "");
@@ -60,16 +61,6 @@ function adjustPreviewFont(el: HTMLElement | null) {
     el.style.fontSize = `${size}px`;
     iter++;
     if (iter > 1 && el.scrollHeight === el.clientHeight) break;
-  }
-}
-
-function renderMarkdown(content: string): string {
-  if (!content) return "";
-  try {
-    const html = marked.parse(content, { breaks: true, gfm: true });
-    return typeof html === "string" ? html : (html as Promise<string> as unknown as string);
-  } catch {
-    return content.replace(/\n/g, "<br>");
   }
 }
 
@@ -152,7 +143,6 @@ export function NoteWidget({
     }
   }, [isEditing]);
 
-  const previewHtml = renderMarkdown(content);
   // 便签此前完全忽略传入尺寸，内边距与字号写死；现与其它小部件共用同一套高度模式
   const mode = resolveWidgetSizeMode({ width: containerWidth, height: containerHeight });
   const compact = mode === "compact";
@@ -191,14 +181,13 @@ export function NoteWidget({
           ref={previewRef}
           className="note-preview flex-1 w-full overflow-y-auto"
           style={{ ...textStyle, padding: widgetPadding(mode) }}
-          dangerouslySetInnerHTML={
-            previewHtml
-              ? { __html: previewHtml }
-              : {
-                  __html: `<div class="text-white/40">${getMessage("widgetNoteEmpty", "无内容")}</div>`,
-                }
-          }
-        />
+        >
+          {content ? (
+            <MarkdownContent content={content} prose={false} breaks />
+          ) : (
+            <div className="text-white/40">{getMessage("widgetNoteEmpty", "无内容")}</div>
+          )}
+        </div>
       )}
     </div>
   );

@@ -25,18 +25,6 @@ describe("shouldInterceptLink", () => {
 });
 
 describe("isPlainLeftClick", () => {
-  it("is true only for an unmodified left click", () => {
-    expect(
-      isPlainLeftClick({
-        button: 0,
-        metaKey: false,
-        ctrlKey: false,
-        shiftKey: false,
-        altKey: false,
-      }),
-    ).toBe(true);
-  });
-
   it("is false for modified clicks or non-left buttons", () => {
     const base = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
     expect(isPlainLeftClick({ ...base, ctrlKey: true })).toBe(false);

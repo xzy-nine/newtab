@@ -377,28 +377,6 @@ export function parseCapabilities(raw: unknown, gameId: string): CalendarCapabil
   };
 }
 
-/** 解析游戏列表响应。 */
-export function normalizeGamesResponse(raw: unknown): GameSummary[] {
-  if (!raw || typeof raw !== "object") return [];
-  const items = (raw as Record<string, unknown>).items;
-  if (!Array.isArray(items)) return [];
-  const result: GameSummary[] = [];
-  for (const item of items) {
-    if (!item || typeof item !== "object") continue;
-    const g = item as Record<string, unknown>;
-    const id = str(g.id);
-    const name = str(g.name);
-    if (!id || !name) continue;
-    result.push({
-      id,
-      name,
-      icon: str(g.icon),
-      index: typeof g.index === "number" ? g.index : 0,
-    });
-  }
-  return result;
-}
-
 /** 判断一条日程是否为「前瞻特别节目」。 */
 export function isPreviewEntry(entry: ParsedActivityEntry): boolean {
   return entry.labels.includes(PREVIEW_LABEL) || entry.title.includes(PREVIEW_LABEL);
@@ -491,7 +469,7 @@ export function selectUrgentItems<T>(
 ): T[] {
   return items
     .filter((item) => isExpiringWithin(endOf(item), now, thresholdMs))
-    .sort((a, b) => endOf(a) - endOf(b));
+    .toSorted((a, b) => endOf(a) - endOf(b));
 }
 
 /** 按 id 取出被固定的日程，保持传入的固定顺序。 */
@@ -509,7 +487,7 @@ export function selectPinned(
 }
 
 /** 切换某个 id 的固定状态，返回新的固定列表。 */
-export function togglePinned(pinnedIds: readonly string[], id: string): string[] {
+function togglePinned(pinnedIds: readonly string[], id: string): string[] {
   return pinnedIds.includes(id) ? pinnedIds.filter((item) => item !== id) : [...pinnedIds, id];
 }
 
@@ -774,7 +752,7 @@ export function computeGanttLayout(
 
   const visible = entries
     .filter((entry) => entry.endMs > windowStartMs && entry.startMs < windowEndMs)
-    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+    .toSorted((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
 
   const bars: GanttBar[] = [];
   /** 每条泳道当前的占用结束时间。 */
@@ -1185,7 +1163,7 @@ export function buildTileRows(options: BuildTileRowsOptions): ActivityTileRow[] 
   const displaySet = new Set(displayGameIds);
   const extraPinnedGames = Object.keys(pinned)
     .filter((gameId) => !displaySet.has(gameId))
-    .sort();
+    .toSorted();
   const orderedGames = [...displayGameIds, ...extraPinnedGames];
 
   const pinnedRows: ActivityTileRow[] = [];
@@ -1330,7 +1308,7 @@ export async function fetchEntriesForGames(
  */
 export function requiredGameIds(displayGameIds: readonly string[], pinned: PinnedMap): string[] {
   const ids = [...displayGameIds];
-  for (const gameId of Object.keys(pinned).sort()) {
+  for (const gameId of Object.keys(pinned).toSorted()) {
     if (!ids.includes(gameId)) ids.push(gameId);
   }
   return ids;

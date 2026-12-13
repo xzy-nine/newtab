@@ -102,10 +102,10 @@ export const useHomeDesktop = create<HomeDesktopState>((set, get) => ({
   moveItemIndex: (fromIndex, toIndex) => {
     const prev = get().items;
     if (fromIndex === toIndex) return;
-    const items = [...prev];
-    const [moved] = items.splice(fromIndex, 1);
+    const [moved] = [prev[fromIndex]];
     if (!moved) return;
-    items.splice(Math.max(0, Math.min(toIndex, items.length)), 0, moved);
+    const removed = prev.toSpliced(fromIndex, 1);
+    const items = removed.toSpliced(Math.max(0, Math.min(toIndex, removed.length)), 0, moved);
     set({ items });
     schedulePersist(items);
   },

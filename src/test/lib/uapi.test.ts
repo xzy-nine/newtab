@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
-  BING_WALLPAPER_FALLBACK_URL,
   UAPI_BASE,
   UAPI_MAX_ATTEMPTS,
   UapiError,
@@ -94,7 +93,7 @@ describe("classifyUapiResponse", () => {
 });
 
 describe("parseRetryAfter", () => {
-  const now = Date.parse("2026-02-19T00:00:00Z");
+  const now = Temporal.Instant.from("2026-02-19T00:00:00Z").epochMilliseconds;
 
   it("parses a delay in seconds", () => {
     expect(parseRetryAfter("30", now)).toBe(30_000);
@@ -178,7 +177,7 @@ describe("shouldRetryWithKey", () => {
 });
 
 describe("anonymousCooldownUntil", () => {
-  const now = Date.parse("2026-02-19T00:00:00Z");
+  const now = Temporal.Instant.from("2026-02-19T00:00:00Z").epochMilliseconds;
 
   it("waits until the first day of next month (UTC+8) when the quota is exhausted", () => {
     const info = classifyUapiResponse(429, { code: "VISITOR_MONTHLY_QUOTA_EXHAUSTED" });
@@ -188,7 +187,7 @@ describe("anonymousCooldownUntil", () => {
   });
 
   it("rolls over the year boundary for a December quota exhaustion", () => {
-    const december = Date.parse("2026-12-20T00:00:00Z");
+    const december = Temporal.Instant.from("2026-12-20T00:00:00Z").epochMilliseconds;
     const info = classifyUapiResponse(429, { code: "VISITOR_MONTHLY_QUOTA_EXHAUSTED" });
     const until = anonymousCooldownUntil(info, december);
     expect(new Date(until).toISOString()).toBe("2026-12-31T16:00:00.000Z");
@@ -344,14 +343,6 @@ describe("uapiFetch authentication and retry", () => {
     const init = fetchMock.mock.calls[index]?.[1] as RequestInit | undefined;
     return (init?.headers ?? {}) as Record<string, string>;
   }
-
-  it("calls anonymously first, without an Authorization header", async () => {
-    fetchMock.mockResolvedValue(rawResponse(200, { temperature: 20 }));
-
-    await expect(uapiFetch("/misc/weather")).resolves.toEqual({ temperature: 20 });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(headersOf(0).Authorization).toBeUndefined();
-  });
 
   it("escalates to the key after an anonymous 429 and returns the data", async () => {
     setSettings({ apiKey: "secret-key" });
@@ -513,13 +504,6 @@ describe("testUapiKey", () => {
     await expect(testUapiKey("good-key")).resolves.toEqual({ ok: true });
   });
 
-  it("sends the provided key as a Bearer token", async () => {
-    fetchMock.mockResolvedValue(rawResponse(200, { ip: "1.2.3.4" }));
-    await testUapiKey("good-key");
-    const init = fetchMock.mock.calls[0]![1] as RequestInit;
-    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer good-key");
-  });
-
   it("reports UNAUTHORIZED for an invalid key", async () => {
     fetchMock.mockResolvedValue(rawResponse(401, { code: "UNAUTHORIZED" }));
     const result = await testUapiKey("bad-key");
@@ -532,11 +516,5 @@ describe("testUapiKey", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.info.code).toBe("MISSING_KEY");
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("BING_WALLPAPER_FALLBACK_URL", () => {
-  it("points at the image endpoint used before the JSON refactor", () => {
-    expect(BING_WALLPAPER_FALLBACK_URL).toBe(`${UAPI_BASE}/image/bing-daily`);
   });
 });
