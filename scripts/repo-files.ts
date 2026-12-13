@@ -35,6 +35,22 @@ export function isArchivedAgentNotePath(path: string): boolean {
 }
 
 /**
+ * 判断路径属于从外部工具检索并原样保存的指南。
+ *
+ * `modern-web-guidance/guides/` 是第三方英文材料的快照：段落沿用原文的硬
+ * 折行，锚点由外部站点生成。散文门禁只约束本仓库撰写与维护的文档，因此
+ * 这些文件不参与换行与链接检查；其内容和链接由上游许可与来源负责。
+ */
+export function isExternalGuidePath(path: string): boolean {
+  return path.replaceAll("\\", "/").startsWith(".agents/skills/modern-web-guidance/guides/");
+}
+
+/** 散文门禁不检查的源文件：冻结的历史笔记与第三方指南快照。 */
+export function isExcludedProsePath(path: string): boolean {
+  return isArchivedAgentNotePath(path) || isExternalGuidePath(path);
+}
+
+/**
  * 按行切分文本，兼容 LF 与 CRLF。
  *
  * 同一份文件在不同平台检出时的行尾不同，门禁读到的源可能是任一种。按 `"\n"` 直接

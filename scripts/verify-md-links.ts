@@ -10,7 +10,7 @@ import { dirname, relative, resolve } from "node:path";
 import type { Nodes } from "mdast";
 import { gateHint } from "./gate-hint.ts";
 import { markdownHeadingLines, parseMarkdown, visitMarkdown } from "./markdown.ts";
-import { isArchivedAgentNotePath, uniqueRepoFiles } from "./repo-files.ts";
+import { isExcludedProsePath, uniqueRepoFiles } from "./repo-files.ts";
 import { docSystem, repoRoot } from "./doc-system.config.ts";
 
 const root = repoRoot;
@@ -22,8 +22,8 @@ const root = repoRoot;
  * @returns 相对 scanRoot 的正斜杠源路径。
  */
 export function markdownLinkSourcePaths(scanRoot: string = root): string[] {
-  return uniqueRepoFiles(scanRoot, docSystem.markdownPatterns, isArchivedAgentNotePath).map(
-    (file) => relative(scanRoot, file.abs).replaceAll("\\", "/"),
+  return uniqueRepoFiles(scanRoot, docSystem.markdownPatterns, isExcludedProsePath).map((file) =>
+    relative(scanRoot, file.abs).replaceAll("\\", "/"),
   );
 }
 

@@ -10,7 +10,7 @@ import { relative } from "node:path";
 import type { Nodes } from "mdast";
 import { gateHint } from "./gate-hint.ts";
 import { parseMarkdown, visitMarkdown } from "./markdown.ts";
-import { isArchivedAgentNotePath, splitLines, uniqueRepoFiles } from "./repo-files.ts";
+import { isExcludedProsePath, splitLines, uniqueRepoFiles } from "./repo-files.ts";
 import { docSystem, repoRoot } from "./doc-system.config.ts";
 
 const root = repoRoot;
@@ -56,7 +56,7 @@ function findViolations(absPath: string): Violation[] {
   return out;
 }
 
-const files = uniqueRepoFiles(root, docSystem.markdownPatterns, isArchivedAgentNotePath);
+const files = uniqueRepoFiles(root, docSystem.markdownPatterns, isExcludedProsePath);
 const all = files.flatMap((file) => findViolations(file.abs));
 const checked = files.length;
 
