@@ -21,14 +21,21 @@ export function hasBookmarkDragType(dataTransfer: DataTransfer): boolean {
 /**
  * 读取拖拽负载中的书签。
  * @param dataTransfer 拖拽事件的数据载体。
- * @returns 书签列表；非本应用负载或 JSON 非法时为空数组。
+ * @returns 书签列表；非本应用负载、JSON 非法或元素缺少字符串 url 时忽略该项。
  */
 export function readBookmarkDragPayload(dataTransfer: DataTransfer): BookmarkLike[] {
   const raw = dataTransfer.getData(BOOKMARK_DRAG_TYPE);
   if (!raw) return [];
   try {
     const payload: unknown = JSON.parse(raw);
-    return Array.isArray(payload) ? (payload as BookmarkLike[]) : [];
+    return Array.isArray(payload)
+      ? payload.filter(
+          (item): item is BookmarkLike =>
+            typeof item === "object" &&
+            item !== null &&
+            typeof (item as BookmarkLike).url === "string",
+        )
+      : [];
   } catch {
     return [];
   }

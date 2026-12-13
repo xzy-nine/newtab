@@ -390,9 +390,9 @@ export const HomeDesktop = forwardRef<HomeDesktopHandle, HomeDesktopProps>(funct
           }
         }}
         onDrop={(e) => {
+          e.preventDefault();
           const payload = readBookmarkDragPayload(e.dataTransfer);
           if (payload.length === 0) return;
-          e.preventDefault();
           pinBookmarks(payload);
         }}
       >

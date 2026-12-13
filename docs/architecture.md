@@ -20,7 +20,7 @@
 
 ### 设置
 
-`useAppSettings` 选择性订阅，避免整表重渲染；开关与默认值以 `app-settings.ts` 为准。
+`useAppSettings` 选择性订阅，避免整表重渲染；开关与默认值以 `app-settings.ts` 为准。设置存储异步：组件挂载先用默认值渲染，effect 中调用 `hydrate()` 后重渲染。渲染期读到的是默认值，不代表已保存值。
 
 ```typescript
 const theme = useAppSettings((s) => s.theme);

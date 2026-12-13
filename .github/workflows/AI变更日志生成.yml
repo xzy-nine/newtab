@@ -32,6 +32,9 @@ on:
         description: "处理的发布数量"
         value: ${{ jobs.ai-changelog-generation.outputs.processed_releases }}
 
+permissions:
+  contents: read
+
 jobs:
   ai-changelog-generation:
     name: AI变更日志生成
@@ -49,6 +52,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: 初始化摘要
         run: |

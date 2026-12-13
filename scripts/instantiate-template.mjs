@@ -156,8 +156,10 @@ const mode = argv.find((arg) => arg.startsWith("--") && arg !== "--dry-run") ?? 
 const dryRun = argv.includes("--dry-run");
 
 if (mode === "--check") {
+  // 声明文件必然包含槽位字面量；与替换流程共用排除名单，避免检查自身。
   const { files } = walk(root);
-  const remaining = countRemaining(files);
+  const checked = files.filter((file) => !SKIP_FILES.has(file));
+  const remaining = countRemaining(checked);
   const total = [...remaining.values()].reduce((sum, value) => sum + value, 0);
   if (total === 0) {
     process.stdout.write(
@@ -205,6 +207,17 @@ function planRenames() {
   return plan;
 }
 
+const renamePlan = planRenames();
+// 写盘前先确定整个重命名计划可行，避免半途留下内容与路径不一致的仓库。
+const conflicts = renamePlan.filter(({ target }) => existsSync(target));
+if (conflicts.length > 0) {
+  process.stderr.write(
+    "instantiate-template: rename target(s) already exist; nothing was written:\n",
+  );
+  for (const { target } of conflicts) process.stderr.write(`  ${target}\n`);
+  process.exit(1);
+}
+
 // 内容先写盘：重命名会让原路径失效，顺序反过来会丢写入。
 let changedFiles = 0;
 let totalHits = 0;
@@ -218,10 +231,9 @@ for (const file of files) {
   if (!dryRun) writeFileSync(file, out);
 }
 
-const renamePlan = planRenames();
 const renamed = [];
 for (const { absolute, target } of renamePlan) {
-  if (!existsSync(absolute) || existsSync(target)) continue;
+  if (!existsSync(absolute)) continue;
   if (!dryRun) renameSync(absolute, target);
   renamed.push(`${absolute} -> ${target}`);
 }

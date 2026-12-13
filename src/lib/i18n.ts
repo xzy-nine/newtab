@@ -1,4 +1,23 @@
-const currentLanguage = "zh";
+import { type AppSettings, loadAppSettings } from "@/lib/app-settings";
+
+let currentLanguage = "zh";
+
+/**
+ * 从用户保存的设置初始化回退语言；同步读取失败时保留默认中文。
+ *
+ * 语言在 `AppSettings` 里，由 `loadAppSettings` 统一从 `browser.storage.local`
+ * 读取并规范化，这里只取回退语言，不复制设置项的默认值与校验规则。
+ */
+async function initLanguage() {
+  try {
+    const settings = (await loadAppSettings()) as Partial<AppSettings>;
+    if (settings.language === "zh" || settings.language === "en") {
+      currentLanguage = settings.language;
+    }
+  } catch {}
+}
+
+void initLanguage();
 
 const FALLBACK_TRANSLATIONS: Record<string, Partial<Record<string, string>>> = {
   zh: {

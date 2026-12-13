@@ -71,8 +71,13 @@ describe("WeatherWidget 手动修改地点", () => {
    * @returns 渲染结果。
    */
   async function renderBeijing(onDataChange?: (data: Record<string, unknown>) => void) {
-    const result = render(<WeatherWidget data={storedData("北京")} onDataChange={onDataChange} />);
-    await waitFor(() => expect(screen.queryByText("27°")).not.toBeNull());
+    let beijingDone = false;
+    const wrapped = (data: Record<string, unknown>) => {
+      if (data.city === "北京") beijingDone = true;
+      onDataChange?.(data);
+    };
+    const result = render(<WeatherWidget data={storedData("北京")} onDataChange={wrapped} />);
+    await waitFor(() => expect(beijingDone).toBe(true));
     return result;
   }
 

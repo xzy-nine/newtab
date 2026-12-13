@@ -95,6 +95,16 @@ const files = walk(repoRoot).filter(
   (file) => !DECLARATION_FILES.has(relative(repoRoot, file).replaceAll("\\", "/")),
 );
 
+/** 文件路径同样参与槽位状态判定，避免内容已实例化而路径仍含槽位时误报。 */
+function collectPathSlots(file: string): void {
+  const relativePath = relative(repoRoot, file).replaceAll("\\", "/");
+  for (const span of slotSpans(relativePath)) {
+    const claimed = keysLongestFirst.find((key) => relativePath.startsWith(key, span.start));
+    if (claimed !== undefined) present.add(claimed);
+  }
+}
+for (const file of files) collectPathSlots(file);
+
 // 一轮扫描先定状态：还有槽位就是模板态，槽位清零就是已实例化态。
 for (const file of files) {
   const text = readFileSync(file, "utf8");
@@ -114,6 +124,12 @@ for (const file of files) {
     if (keysLongestFirst.some((key) => text.startsWith(key, span.start))) continue;
     errors.push(
       `${relativePath}: undeclared slot ${JSON.stringify(text.slice(span.start, span.end))}; add it to ${MAPPING_RELATIVE} or fix the spelling`,
+    );
+  }
+  for (const span of slotSpans(relativePath)) {
+    if (keysLongestFirst.some((key) => relativePath.startsWith(key, span.start))) continue;
+    errors.push(
+      `${relativePath}: undeclared path slot ${JSON.stringify(relativePath.slice(span.start, span.end))}; add it to ${MAPPING_RELATIVE} or fix the spelling`,
     );
   }
 

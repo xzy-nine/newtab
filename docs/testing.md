@@ -25,4 +25,4 @@
 | `pre-commit` | `oxlint`、`knip`                     | 约 3 秒  |
 | `pre-push`   | `compile`、`verify-all`、`test:unit` | 约 22 秒 |
 
-提交级只跑秒级检查，推送级补齐 CI 的全部阻断点，因此本地通过的东西不会在 CI 才红。级别失败即中止 git 操作，`--no-verify` 可跳过。
+提交级只跑秒级检查，推送级覆盖 CI 的 `lint`、`typecheck`、`gates` 与 `test` 任务；CI 的 `build` 任务不在任何 hook 中，本地通过的变更仍可能在 CI 的 `build` 任务中失败。级别失败即中止 git 操作，`--no-verify` 可跳过。

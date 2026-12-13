@@ -2,8 +2,16 @@
  * git hook 的分级门禁。
  *
  * 提交与推送执行同一份门禁清单的两个级别：提交只跑秒级检查，推送跑完整校验。
- * 分级让高频动作保持快，同时保证被拦下的问题与 CI 一致——两级合起来覆盖
- * `test.yml` 的全部阻断点，因此本地能过的东西不会在 CI 才红。
+ * 分级让高频动作保持快；两级合起来覆盖 `test.yml` 的 lint、typecheck、gates 与 test 任务。
+ * CI 的 build 任务不在任何 hook 中，本地通过的变更仍可能在 CI build 中失败。
+ *
+ * 两个级别都检查当前工作区，而不是提交或推送的内容：
+ * - pre-commit 的 knip 在工作区运行。若提交新增了未使用的导出或依赖，而未暂存代码仍引用它，
+ *   工作区检查会通过，CI 检出该提交后可能失败；本脚本不对暂存索引做快照检查。
+ * - pre-push 的门禁在工作区运行。若待推送提交失败而未提交的修复让工作区通过，hook 会放行；
+ *   本脚本不读取 stdin 中的待推送 ref，也不在临时 worktree 中检出提交。
+ *   原因是 WXT 的 `.wxt/tsconfig.json` 由 `wxt prepare` 生成且不入库，临时检出缺少该文件；
+ *   pnpm 也会拒绝跨目录的 node_modules 链接，无法可靠地在临时目录复现完整门禁环境。
  *
  * 用 `.mjs` 而非 `scripts/` 下的 `.ts`：hook 在 `pnpm install` 完成前也可能被调用，
  * 不该依赖 tsx 加载器。
@@ -52,6 +60,7 @@ for (const gate of gates) {
   const result = spawnSync("pnpm", gate.args, {
     cwd: root,
     encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
     // Windows 下 pnpm 是 .cmd 垫片，必须经 shell 才能解析。
     shell: true,
     stdio: ["ignore", "pipe", "pipe"],
