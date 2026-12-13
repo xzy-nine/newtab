@@ -46,6 +46,9 @@ on:
         description: "是否为手动触发"
         value: ${{ jobs.version-check-and-build.outputs.is_manual_trigger }}
 
+permissions:
+  contents: read
+
 jobs:
   version-check-and-build:
     name: 版本检查与构建
@@ -85,13 +88,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
         with:
           version: 11.21.0
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - name: 安装依赖

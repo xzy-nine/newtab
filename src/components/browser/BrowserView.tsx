@@ -259,7 +259,8 @@ export const BrowserView = forwardRef<BrowserViewHandle, BrowserViewProps>(funct
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") navigateTo(input);
+              if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229)
+                navigateTo(input);
             }}
             placeholder="输入网址，例如 example.com"
             spellCheck={false}

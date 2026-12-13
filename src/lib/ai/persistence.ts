@@ -47,7 +47,7 @@ export function pruneConversations(
   max = MAX_CONVERSATIONS,
 ): Conversation[] {
   if (conversations.length <= max) return conversations;
-  return [...conversations].sort((a, b) => b.lastUpdated - a.lastUpdated).slice(0, max);
+  return conversations.toSorted((a, b) => b.lastUpdated - a.lastUpdated).slice(0, max);
 }
 
 /** 读取对话历史。存储不可用或数据损坏时返回空数组。 */

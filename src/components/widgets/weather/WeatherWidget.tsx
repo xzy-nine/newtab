@@ -191,7 +191,8 @@ export function WeatherWidget({
             onChange={(e) => setDraft(e.target.value)}
             onBlur={handleEditCommit}
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleEditCommit();
+              if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229)
+                handleEditCommit();
               if (e.key === "Escape") setEditing(false);
             }}
             onClick={(e) => e.stopPropagation()}

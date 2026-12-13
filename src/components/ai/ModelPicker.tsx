@@ -87,7 +87,14 @@ export function ModelPicker({
                 placeholder="搜索或输入模型ID..."
                 className="flex-1 h-8 px-2 text-xs bg-transparent border border-input rounded-md outline-none focus:border-ring"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && search.trim()) commit(search.trim());
+                  if (
+                    e.key === "Enter" &&
+                    !e.nativeEvent.isComposing &&
+                    e.keyCode !== 229 &&
+                    search.trim()
+                  ) {
+                    commit(search.trim());
+                  }
                 }}
               />
               {search.trim() && (
